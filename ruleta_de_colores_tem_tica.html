@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Colores Temática</title>
+    <!-- Tailwind CSS para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Google Fonts: Poppins para un estilo amigable y legible -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons para iconos limpios -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Contenedor de la ruleta con sombra exterior brillante */
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Flecha superior indicadora */
+        .pointer-wrapper {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+            transition: transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Animación de rebote del puntero al pasar por las clavijas */
+        .pointer-tick {
+            transform: translateX(-50%) rotate(-18deg);
+        }
+
+        /* Botón central de la ruleta */
+        .center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22%;
+            height: 22%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            border: 5px solid #1e293b;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255,255,255,0.9);
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .center-hub:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.06);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.25), inset 0 2px 4px rgba(255,255,255,1);
+        }
+
+        .center-hub:active:not(:disabled) {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* Botón principal de acción con estilo arcade/juego */
+        .btn-spin {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            box-shadow: 0 6px 0 #9a3412, 0 12px 24px rgba(234, 88, 12, 0.4);
+            transition: all 0.15s ease;
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #9a3412, 0 16px 28px rgba(234, 88, 12, 0.5);
+        }
+
+        .btn-spin:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #9a3412, 0 6px 12px rgba(234, 88, 12, 0.4);
+        }
+
+        .btn-spin:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #7c2d12;
+        }
+
+        /* Animación de entrada para el modal de resultado */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            70% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Canvas de confeti superpuesto */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 sm:p-6">
+
+    <!-- Canvas para efectos de confeti al ganar -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Encabezado con título y control de sonido -->
+    <header class="w-full max-w-4xl mx-auto flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center shadow-lg">
+                <i data-lucide="disc" class="w-6 h-6 text-white animate-spin" style="animation-duration: 12s;"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Ruleta de Temas</h1>
+                <p class="text-xs sm:text-sm text-slate-400">Gira la ruleta y descubre tu desafío</p>
+            </div>
+        </div>
+
+        <!-- Botón de silenciar/activar sonido -->
+        <button id="soundToggleBtn" aria-label="Alternar sonido" class="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors flex items-center gap-2 shadow-md">
+            <i id="soundIconOn" data-lucide="volume-2" class="w-5 h-5 text-emerald-400"></i>
+            <i id="soundIconOff" data-lucide="volume-x" class="w-5 h-5 text-rose-400 hidden"></i>
+            <span id="soundText" class="text-xs font-semibold hidden sm:inline">Sonido: ON</span>
+        </button>
+    </header>
+
+    <!-- Contenido Principal: Ruleta + Panel Lateral -->
+    <main class="w-full max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-2">
+        
+        <!-- Columna Izquierda/Central: La Ruleta -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+            <div class="wheel-container" id="wheelWrapper">
+                <!-- Puntero Superior -->
+                <div id="pointer" class="pointer-wrapper">
+                    <svg width="46" height="54" viewBox="0 0 46 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M23 52L4.5 18C1.5 12.5 5.5 5 12 5H34C40.5 5 44.5 12.5 41.5 18L23 52Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="23" cy="16" r="5" fill="#EF4444"/>
+                    </svg>
+                </div>
+
+                <!-- Canvas donde se dibuja la ruleta -->
+                <canvas id="wheelCanvas" class="w-full h-full rounded-full cursor-pointer"></canvas>
+
+                <!-- Botón Central -->
+                <button id="centerSpinBtn" class="center-hub" aria-label="Girar ruleta">
+                    <span class="text-slate-900 font-extrabold text-xs sm:text-sm tracking-wider uppercase">GIRAR</span>
+                </button>
+            </div>
+
+            <!-- Botón Principal Inferior -->
+            <div class="mt-8 w-full max-w-xs">
+                <button id="mainSpinBtn" class="btn-spin w-full py-4 px-8 rounded-2xl text-white font-extrabold text-lg sm:text-xl tracking-wide uppercase flex items-center justify-center gap-3">
+                    <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                    <span>¡Girar!</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Leyenda de Temas e Historial -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Tarjeta de Categorías -->
+            <div class="bg-slate-800/70 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <i data-lucide="palette" class="w-4 h-4 text-amber-400"></i>
+                    Colores y Temas
+                </h2>
+                <div id="legendList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+
+            <!-- Tarjeta de Historial -->
+            <div class="bg-slate-800/70 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-sky-400"></i>
+                        Últimos Resultados
+                    </h2>
+                    <button id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-white transition-colors hidden">
+                        Limpiar
+                    </button>
+                </div>
+                <div id="historyList" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                    <p id="emptyHistoryMsg" class="text-sm text-slate-500 italic text-center py-4">
+                        Aún no has girado la ruleta. ¡Haz clic en "¡Girar!" para empezar!
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="w-full max-w-4xl mx-auto text-center text-xs text-slate-500 mt-4">
+        Toca la ruleta o presiona el botón para probar tu suerte
+    </footer>
+
+    <!-- Modal / Tarjeta Destacada de Resultado -->
+    <div id="resultModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div id="resultCard" class="animate-pop-in w-full max-w-md bg-slate-900 border-2 border-slate-700 rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+            
+            <!-- Franja superior de color dinámico -->
+            <div id="modalColorBanner" class="absolute top-0 left-0 right-0 h-3 bg-red-500"></div>
+
+            <!-- Icono / Insignia del tema -->
+            <div id="modalIconBadge" class="w-20 h-20 mx-auto mt-2 mb-4 rounded-2xl flex items-center justify-center text-4xl shadow-lg border-4 border-white/20">
+                📖
+            </div>
+
+            <p id="modalColorLabel" class="text-sm font-bold uppercase tracking-widest mb-1 text-red-400">
+                ¡Salió Rojo!
+            </p>
+
+            <h3 class="text-slate-300 text-base font-medium mb-1">El tema seleccionado es:</h3>
+
+            <div id="modalTopicTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-6 py-2 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                Biblia
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="closeModalBtn" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-colors border border-slate-700">
+                    Cerrar
+                </button>
+                <button id="spinAgainModalBtn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                    <span>Volver a Girar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURACIÓN DE LOS 5 SECTORES DE LA RULETA
+         * Cada objeto define el nombre del color, el tema asignado, los colores visuales y un emoji representativo.
+         */
+        const SEGMENTS = [
+            {
+                colorName: "Rojo",
+                topic: "Biblia",
+                bgHex: "#DC2626",      // Rojo vibrante
+                darkHex: "#991B1B",
+                textHex: "#FFFFFF",
+                badgeBg: "bg-red-600",
+                textClass: "text-red-400",
+                emoji: "📖"
+            },
+            {
+                colorName: "Amarillo",
+                topic: "Mujeres",
+                bgHex: "#FACC15",      // Amarillo brillante
+                darkHex: "#CA8A04",
+                textHex: "#1E293B",    // Texto oscuro para máximo contraste sobre amarillo
+                badgeBg: "bg-yellow-400",
+                textClass: "text-yellow-400",
+                emoji: "👩"
+            },
+            {
+                colorName: "Verde",
+                topic: "Canciones",
+                bgHex: "#16A34A",      // Verde esmeralda
+                darkHex: "#166534",
+                textHex: "#FFFFFF",
+                badgeBg: "bg-green-600",
+                textClass: "text-green-400",
+                emoji: "🎵"
+            },
+            {
+                colorName: "Azul",
+                topic: "Galletitas",
+                bgHex: "#2563EB",      // Azul intenso
+                darkHex: "#1E40AF",
+                textHex: "#FFFFFF",
+                badgeBg: "bg-blue-600",
+                textClass: "text-blue-400",
+                emoji: "🍪"
+            },
+            {
+                colorName: "Marrón",
+                topic: "Encestando",
+                bgHex: "#78350F",      // Marrón cálido y definido
+                darkHex: "#451A03",
+                textHex: "#FFFFFF",
+                badgeBg: "bg-amber-900",
+                textClass: "text-amber-500",
+                emoji: "🏀"
+            }
+        ];
+
+        // Variables de estado de la aplicación
+        const NUM_SEGMENTS = SEGMENTS.length;
+        const ARC_SIZE = (2 * Math.PI) / NUM_SEGMENTS;
+        let currentRotation = 0; // Ángulo actual en radianes
+        let isSpinning = false;
+        let soundEnabled = true;
+        let history = [];
+        let lastTickIndex = -1;
+
+        // Referencias al DOM
+        const canvas = document.getElementById("wheelCanvas");
+        const ctx = canvas.getContext("2d");
+        const pointer = document.getElementById("pointer");
+        const mainSpinBtn = document.getElementById("mainSpinBtn");
+        const centerSpinBtn = document.getElementById("centerSpinBtn");
+        const soundToggleBtn = document.getElementById("soundToggleBtn");
+        const soundIconOn = document.getElementById("soundIconOn");
+        const soundIconOff = document.getElementById("soundIconOff");
+        const soundText = document.getElementById("soundText");
+        const legendList = document.getElementById("legendList");
+        const historyList = document.getElementById("historyList");
+        const emptyHistoryMsg = document.getElementById("emptyHistoryMsg");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+        // Referencias del Modal
+        const resultModal = document.getElementById("resultModal");
+        const modalColorBanner = document.getElementById("modalColorBanner");
+        const modalIconBadge = document.getElementById("modalIconBadge");
+        const modalColorLabel = document.getElementById("modalColorLabel");
+        const modalTopicTitle = document.getElementById("modalTopicTitle");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const spinAgainModalBtn = document.getElementById("spinAgainModalBtn");
+
+        /**
+         * SISTEMA DE AUDIO SINTETIZADO (Web Audio API)
+         * No requiere archivos externos. Genera clics mecánicos y fanfarria de victoria.
+         */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        // Sonido de clic suave cuando la flecha pasa por una división
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        // Melodía corta de celebración al detenerse la ruleta
+        function playWinSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const startTime = audioCtx.currentTime + idx * 0.09;
+
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.01, startTime);
+                    gain.gain.linearRampToValueAtTime(0.25, startTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.36);
+                });
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        /**
+         * DIBUJO DE LA RULETA EN CANVAS DE ALTA RESOLUCIÓN
+         */
+        function resizeAndDrawWheel() {
+            const wrapper = document.getElementById("wheelWrapper");
+            const size = wrapper.clientWidth;
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.scale(dpr, dpr);
+
+            drawWheel(size);
+        }
+
+        function drawWheel(size) {
+            const center = size / 2;
+            const outerRadius = center - 8;
+            const wheelRadius = outerRadius - 12;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // 1. Aro exterior decorativo oscuro con borde metálico
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(center, center, outerRadius, 0, 2 * Math.PI);
+            ctx.fillStyle = "#0f172a";
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Dibujar cada uno de los 5 sectores iguales
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const seg = SEGMENTS[i];
+                // Offset de -PI/2 para que el índice 0 comience arriba si la rotación es 0
+                const startAngle = currentRotation + i * ARC_SIZE - Math.PI / 2;
+                const endAngle = startAngle + ARC_SIZE;
+
+                // Sector circular
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, wheelRadius, startAngle, endAngle);
+                ctx.closePath();
+
+                // Gradiente radial sutil para dar profundidad
+                const grad = ctx.createRadialGradient(center, center, wheelRadius * 0.15, center, center, wheelRadius);
+                grad.addColorStop(0, seg.bgHex);
+                grad.addColorStop(0.85, seg.bgHex);
+                grad.addColorStop(1, seg.darkHex);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Línea divisoria blanca entre sectores
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+                ctx.stroke();
+                ctx.restore();
+
+                // 3. Texto y Emoji dentro del sector
+                ctx.save();
+                const midAngle = startAngle + ARC_SIZE / 2;
+                ctx.translate(center, center);
+                ctx.rotate(midAngle);
+
+                // Configurar tipografía responsiva según el tamaño del canvas
+                const fontSize = Math.max(13, Math.floor(size * 0.043));
+                const subFontSize = Math.max(10, Math.floor(size * 0.027));
+                const emojiSize = Math.max(18, Math.floor(size * 0.058));
+
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+
+                // Emoji cerca del borde exterior
+                ctx.font = `${emojiSize}px sans-serif`;
+                ctx.fillText(seg.emoji, wheelRadius - (size * 0.045), 0);
+
+                // Nombre del Tema (ej: Biblia, Mujeres...)
+                ctx.fillStyle = seg.textHex;
+                ctx.font = `800 ${fontSize}px 'Poppins', sans-serif`;
+                ctx.fillText(seg.topic.toUpperCase(), wheelRadius - (size * 0.13), -subFontSize * 0.45);
+
+                // Nombre del Color debajo en pequeño
+                ctx.globalAlpha = 0.85;
+                ctx.font = `600 ${subFontSize}px 'Poppins', sans-serif`;
+                ctx.fillText(seg.colorName, wheelRadius - (size * 0.13), fontSize * 0.65);
+
+                ctx.restore();
+            }
+
+            // 4. Clavijas (pins) doradas en el borde exterior entre cada sector
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const pinAngle = currentRotation + i * ARC_SIZE - Math.PI / 2;
+                const pinDist = outerRadius - 6;
+                const px = center + Math.cos(pinAngle) * pinDist;
+                const py = center + Math.sin(pinAngle) * pinDist;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(px, py, 4.5, 0, 2 * Math.PI);
+                ctx.fillStyle = "#fbbf24";
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = "#0f172a";
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        /**
+         * CÁLCULO DEL SECTOR GANADOR BAJO LA FLECHA SUPERIOR
+         * La flecha apunta exactamente hacia arriba (ángulo -PI/2 o 270°).
+         */
+        function getWinningSegmentIndex(rotation) {
+            // Normalizamos la rotación en el rango [0, 2*PI)
+            const normalized = ((rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            // Como los sectores se dibujan empezando en -PI/2 + normalized,
+            // el ángulo relativo respecto al puntero superior es (2*PI - normalized)
+            const pointerAngle = (2 * Math.PI - normalized) % (2 * Math.PI);
+            const index = Math.floor(pointerAngle / ARC_SIZE) % NUM_SEGMENTS;
+            return index;
+        }
+
+        /**
+         * LÓGICA DE GIRO CON ACELERACIÓN Y DESACELERACIÓN REALISTA
+         */
+        function spinWheel() {
+            if (isSpinning) return;
+
+            // Ocultar modal si estaba abierto
+            hideModal();
+
+            isSpinning = true;
+            mainSpinBtn.disabled = true;
+            centerSpinBtn.disabled = true;
+
+            initAudio();
+
+            // Elegimos un giro completamente aleatorio:
+            // Entre 6 y 10 vueltas completas + un ángulo aleatorio entre 0 y 2*PI
+            const extraSpins = 6 + Math.floor(Math.random() * 5);
+            const randomOffset = Math.random() * 2 * Math.PI;
+            const totalDelta = extraSpins * 2 * Math.PI + randomOffset;
+
+            const startRotation = currentRotation;
+            const targetRotation = startRotation + totalDelta;
+
+            // Duración aleatoria entre 4.2 y 5.2 segundos
+            const duration = 4200 + Math.random() * 1000;
+            const startTime = performance.now();
+            const size = document.getElementById("wheelWrapper").clientWidth;
+
+            // Función de easing: Quintic Ease-Out (arranque rápido y frenado largo y muy suave)
+            function easeOutQuint(t) {
+                return 1 - Math.pow(1 - t, 5);
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easedProgress = easeOutQuint(progress);
+
+                currentRotation = startRotation + totalDelta * easedProgress;
+
+                // Detectar si pasamos por un nuevo sector para reproducir clic y animar puntero
+                const currentIdx = getWinningSegmentIndex(currentRotation);
+                if (currentIdx !== lastTickIndex) {
+                    lastTickIndex = currentIdx;
+                    playTickSound();
+                    triggerPointerBounce();
+                }
+
+                drawWheel(size);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Giro completado
+                    currentRotation = targetRotation % (2 * Math.PI);
+                    drawWheel(size);
+                    isSpinning = false;
+                    mainSpinBtn.disabled = false;
+                    centerSpinBtn.disabled = false;
+
+                    const winnerIndex = getWinningSegmentIndex(currentRotation);
+                    const winner = SEGMENTS[winnerIndex];
+                    handleWin(winner);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Pequeña vibración visual en la flecha superior al pasar cada división
+        function triggerPointerBounce() {
+            pointer.classList.add("pointer-tick");
+            setTimeout(() => {
+                pointer.classList.remove("pointer-tick");
+            }, 65);
+        }
+
+        /**
+         * GESTIÓN DEL RESULTADO GANADOR
+         */
+        function handleWin(winner) {
+            playWinSound();
+            launchConfetti(winner.bgHex);
+            addToHistory(winner);
+            showModal(winner);
+        }
+
+        function showModal(winner) {
+            modalColorBanner.style.backgroundColor = winner.bgHex;
+            modalIconBadge.style.backgroundColor = winner.bgHex;
+            modalIconBadge.textContent = winner.emoji;
+
+            modalColorLabel.textContent = `¡Salió ${winner.colorName}!`;
+            modalColorLabel.className = `text-sm font-extrabold uppercase tracking-widest mb-1 ${winner.textClass}`;
+
+            modalTopicTitle.textContent = winner.topic;
+
+            resultModal.classList.remove("hidden");
+            resultModal.classList.add("flex");
+        }
+
+        function hideModal() {
+            resultModal.classList.add("hidden");
+            resultModal.classList.remove("flex");
+        }
+
+        /**
+         * HISTORIAL Y LEYENDA LATERAL
+         */
+        function renderLegend() {
+            legendList.innerHTML = SEGMENTS.map(seg => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                    <div class="flex items-center gap-3">
+                        <span class="w-4 h-4 rounded-full shadow-sm border border-white/30 flex-shrink-0" style="background-color: ${seg.bgHex};"></span>
+                        <span class="text-sm font-semibold text-slate-200">${seg.colorName}</span>
+                    </div>
+                    <span class="text-sm font-bold text-white flex items-center gap-1.5">
+                        <span>${seg.topic}</span>
+                        <span>${seg.emoji}</span>
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function addToHistory(winner) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            history.unshift({ ...winner, time: timeStr });
+            if (history.length > 15) history.pop();
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                emptyHistoryMsg.classList.remove("hidden");
+                clearHistoryBtn.classList.add("hidden");
+                historyList.innerHTML = "";
+                historyList.appendChild(emptyHistoryMsg);
+                return;
+            }
+
+            emptyHistoryMsg.classList.add("hidden");
+            clearHistoryBtn.classList.remove("hidden");
+
+            historyList.innerHTML = history.map((item, idx) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/60 ${idx === 0 ? 'ring-1 ring-amber-400/50' : ''}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shadow-sm" style="background-color: ${item.bgHex};">
+                            ${item.emoji}
+                        </span>
+                        <div>
+                            <p class="text-sm font-bold text-white leading-tight">${item.topic}</p>
+                            <p class="text-xs text-slate-400">Color ${item.colorName}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-slate-500 font-medium">${item.time}</span>
+                </div>
+            `).join("");
+        }
+
+        /**
+         * EFECTO DE CONFETI EN CANVAS SECUNDARIO
+         */
+        function launchConfetti(primaryColor) {
+            const cCanvas = document.getElementById("confettiCanvas");
+            const cCtx = cCanvas.getContext("2d");
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+
+            const colors = [primaryColor, "#FACC15", "#38BDF8", "#F43F5E", "#34D399", "#FFFFFF"];
+            const particles = [];
+
+            for (let i = 0; i < 95; i++) {
+                particles.push({
+                    x: cCanvas.width / 2,
+                    y: cCanvas.height / 2 - 40,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.7) * 18 - 4,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.42,
+                    alpha: 1
+                });
+            }
+
+            function updateConfetti() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                let alive = false;
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.98;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= 0.012;
+
+                    if (p.alpha > 0) {
+                        alive = true;
+                        cCtx.save();
+                        cCtx.globalAlpha = p.alpha;
+                        cCtx.translate(p.x, p.y);
+                        cCtx.rotate((p.rotation * Math.PI) / 180);
+                        cCtx.fillStyle = p.color;
+                        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        cCtx.restore();
+                    }
+                });
+
+                if (alive) {
+                    requestAnimationFrame(updateConfetti);
+                } else {
+                    cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                }
+            }
+
+            requestAnimationFrame(updateConfetti);
+        }
+
+        /**
+         * EVENT LISTENERS E INICIALIZACIÓN
+         */
+        mainSpinBtn.addEventListener("click", spinWheel);
+        centerSpinBtn.addEventListener("click", spinWheel);
+        canvas.addEventListener("click", spinWheel);
+
+        closeModalBtn.addEventListener("click", hideModal);
+        spinAgainModalBtn.addEventListener("click", spinWheel);
+
+        // Cerrar modal al hacer clic fuera de la tarjeta
+        resultModal.addEventListener("click", (e) => {
+            if (e.target === resultModal) hideModal();
+        });
+
+        // Alternar sonido
+        soundToggleBtn.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundIconOn.classList.remove("hidden");
+                soundIconOff.classList.add("hidden");
+                soundText.textContent = "Sonido: ON";
+                playTickSound();
+            } else {
+                soundIconOn.classList.add("hidden");
+                soundIconOff.classList.remove("hidden");
+                soundText.textContent = "Sonido: OFF";
+            }
+        });
+
+        // Limpiar historial
+        clearHistoryBtn.addEventListener("click", () => {
+            history = [];
+            renderHistory();
+        });
+
+        // Soporte para tecla Espacio o Enter para girar
+        document.addEventListener("keydown", (e) => {
+            if (e.code === "Space" && !isSpinning) {
+                e.preventDefault();
+                spinWheel();
+            } else if (e.code === "Escape") {
+                hideModal();
+            }
+        });
+
+        // Redibujar al cambiar tamaño de pantalla
+        window.addEventListener("resize", resizeAndDrawWheel);
+
+        // Inicializar iconos y dibujar estado inicial
+        window.onload = () => {
+            lucide.createIcons();
+            renderLegend();
+            resizeAndDrawWheel();
+        };
+    </script>
+</body>
+</html>
