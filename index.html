@@ -217,7 +217,7 @@
     }
 
     .enunciado {
-      font-size: 1.32rem;
+      font-size: 1.35rem;
       line-height: 1.45;
       font-weight: 700;
       margin: 6px 0 12px;
@@ -271,11 +271,11 @@
       background: #141821;
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 14px;
-      padding: 14px 18px;
+      padding: 16px 20px;
     }
 
     .timer-display {
-      font-size: 2rem;
+      font-size: 2.3rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
@@ -395,8 +395,8 @@
 
       <div id="panelTimer" class="timer-box oculto">
         <div>
-          <strong>⏱️ Cronómetro de reto</strong>
-          <div class="meta-info">30 segundos para completar el desafío</div>
+          <strong>⏱️ Cronómetro</strong>
+          <div class="meta-info">30 segundos</div>
         </div>
         <div id="timerDisplay" class="timer-display">00:30</div>
         <div style="display: flex; gap: 8px;">
@@ -405,7 +405,7 @@
         </div>
       </div>
 
-      <div class="acciones-tarjeta">
+      <div id="accionesTarjeta" class="acciones-tarjeta">
         <button id="btnRevelar" class="btn-secundario" disabled>👁 Mostrar respuesta</button>
         <button id="btnSiguiente" class="btn-secundario" disabled>➡ Siguiente de esta categoría</button>
       </div>
@@ -596,4 +596,496 @@
         {
           cancion: "La Bondad de Dios",
           artista: "BLANCA",
-          archivo: "./mp
+          archivo: "./mp3/BLANCA - La Bondad de Dios Video de Letras Oficial.mp3",
+          pista: "Interpretada por BLANCA."
+        },
+        {
+          cancion: "Dios poderoso",
+          artista: "Adoración La IBI",
+          archivo: "./mp3/Dios poderoso - Adoración La IBI [Video OFICIAL].mp3",
+          pista: "Interpretada por Adoración La IBI."
+        },
+        {
+          cancion: "Dios Imparable",
+          artista: "Marcos Witt",
+          archivo: "./mp3/Dios Imparable - Marcos Witt EN VIVO (Video Oficial).mp3",
+          pista: "Versión en vivo de Marcos Witt."
+        },
+        {
+          cancion: "Charlemos",
+          artista: "Rescate rock",
+          archivo: "./mp3/Rescate rock - Charlemos (Video Oficial).mp3",
+          pista: "Tema de Rescate rock."
+        },
+        {
+          cancion: "Volviendo a casa",
+          artista: "Corto Plazo",
+          archivo: "./mp3/Corto Plazo - Volviendo a casa.mp3",
+          pista: "Canción de Corto Plazo."
+        },
+        {
+          cancion: "Sencilla",
+          artista: "Santiago Benavides",
+          archivo: "./mp3/Santiago Benavides - Sencilla (Audio Oficial).mp3",
+          pista: "Canción de Santiago Benavides."
+        },
+        {
+          cancion: "Inmerecido Amor",
+          artista: "Artista por confirmar",
+          archivo: "./mp3/Inmerecido Amor.mp3",
+          pista: "Pista guardada como 'Inmerecido Amor'."
+        },
+        {
+          cancion: "Al Mundo Iré",
+          artista: "Artista por confirmar",
+          archivo: "./mp3/Al Mundo Iré.mp3",
+          pista: "Pista guardada como 'Al Mundo Iré'."
+        },
+        {
+          cancion: "La Terraza",
+          artista: "Artista por confirmar",
+          archivo: "./mp3/La Terraza.mp3",
+          pista: "Pista guardada como 'La Terraza'."
+        },
+        {
+          cancion: "Aquella Cruz",
+          artista: "Hillsong Worship",
+          archivo: "./mp3/Aquella Cruz - Hillsong Worship.mp3",
+          pista: "Canción de Hillsong Worship."
+        },
+        {
+          cancion: "Bendice alma mía",
+          artista: "Omar Rodríguez",
+          archivo: "./mp3/Bendice alma mía - Omar Rodríguez (Videoclip Oficial).mp3",
+          pista: "Canción de Omar Rodríguez."
+        },
+        {
+          cancion: "Cara a Cara",
+          artista: "Marcos Vidal",
+          archivo: "./mp3/Cara a Cara - Marcos Vidal (Letra).mp3",
+          pista: "Canción de Marcos Vidal."
+        },
+        {
+          cancion: "De Ti Dependo",
+          artista: "Artista por confirmar",
+          archivo: "./mp3/De Ti Dependo.mp3",
+          pista: "Pista guardada como 'De Ti Dependo'."
+        }
+      ]
+    };
+
+    const canvas = document.getElementById("ruletaCanvas");
+    const ctx = canvas.getContext("2d");
+    const btnGirar = document.getElementById("btnGirar");
+    const btnSonido = document.getElementById("btnSonido");
+    const btnReiniciarUsadas = document.getElementById("btnReiniciarUsadas");
+    const accionesTarjeta = document.getElementById("accionesTarjeta");
+    const btnRevelar = document.getElementById("btnRevelar");
+    const btnSiguiente = document.getElementById("btnSiguiente");
+    const catBadge = document.getElementById("catBadge");
+    const contadorCat = document.getElementById("contadorCat");
+    const contenidoTurno = document.getElementById("contenidoTurno");
+    const panelCancion = document.getElementById("panelCancion");
+    const panelTimer = document.getElementById("panelTimer");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const btnTimerToggle = document.getElementById("btnTimerToggle");
+    const btnTimerReset = document.getElementById("btnTimerReset");
+    const inputAudio = document.getElementById("inputAudio");
+    const nombreArchivoAudio = document.getElementById("nombreArchivoAudio");
+    const reproductorAudio = document.getElementById("reproductorAudio");
+    const estadoPista = document.getElementById("estadoPista");
+    const btnPlayPista = document.getElementById("btnPlayPista");
+    const btnStopPista = document.getElementById("btnStopPista");
+
+    let anguloActual = 0;
+    let girando = false;
+    let sonidoActivo = true;
+    let categoriaActiva = null;
+    let itemActual = null;
+    let respuestaVisible = false;
+    let pistaManualCargada = false;
+
+    const usadas = {
+      biblia: new Set(),
+      mujeres: new Set(),
+      canciones: new Set()
+    };
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function sonarTick(freq = 720, dur = 0.045) {
+      if (!sonidoActivo) return;
+      try {
+        const ac = getAudioCtx();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ac.currentTime);
+        gain.gain.setValueAtTime(0.08, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function sonarGanador() {
+      if (!sonidoActivo) return;
+      const notas = [523.25, 659.25, 783.99];
+      notas.forEach((n, i) => {
+        setTimeout(() => sonarTick(n, 0.14), i * 95);
+      });
+    }
+
+    function dibujarRuleta() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radio = Math.min(cx, cy) - 10;
+      const numSectores = CATEGORIAS.length;
+      const arc = (Math.PI * 2) / numSectores;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      CATEGORIAS.forEach((cat, i) => {
+        const inicio = anguloActual + i * arc;
+        const fin = inicio + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radio, inicio, fin);
+        ctx.closePath();
+        ctx.fillStyle = cat.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#111318";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(inicio + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = cat.textoOscuro ? "#14161a" : "#ffffff";
+        ctx.font = "bold 20px system-ui, sans-serif";
+        ctx.fillText(cat.nombre, radio - 22, 7);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = "#1b1f29";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+    }
+
+    function obtenerCategoriaEnPuntero() {
+      const numSectores = CATEGORIAS.length;
+      const arc = (Math.PI * 2) / numSectores;
+      const punteroAngulo = (Math.PI * 1.5 - anguloActual) % (Math.PI * 2);
+      const normalizado = (punteroAngulo + Math.PI * 2) % (Math.PI * 2);
+      const idx = Math.floor(normalizado / arc) % numSectores;
+      return CATEGORIAS[idx];
+    }
+
+    function girarRuleta() {
+      if (girando) return;
+      girando = true;
+      btnGirar.disabled = true;
+
+      const duracion = 3400 + Math.random() * 900;
+      const vueltas = 5 + Math.floor(Math.random() * 3);
+      const anguloExtra = vueltas * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const anguloInicial = anguloActual;
+      const inicioMs = performance.now();
+      const arc = (Math.PI * 2) / CATEGORIAS.length;
+      let ultimoTick = Math.floor(anguloInicial / arc);
+
+      function animar(ahora) {
+        const progreso = Math.min((ahora - inicioMs) / duracion, 1);
+        const easeOut = 1 - Math.pow(1 - progreso, 3.2);
+        anguloActual = anguloInicial + anguloExtra * easeOut;
+        dibujarRuleta();
+
+        const tickActual = Math.floor(anguloActual / arc);
+        if (tickActual !== ultimoTick) {
+          ultimoTick = tickActual;
+          sonarTick(680 + (progreso * 240), 0.035);
+        }
+
+        if (progreso < 1) {
+          requestAnimationFrame(animar);
+        } else {
+          girando = false;
+          btnGirar.disabled = false;
+          sonarGanador();
+          const ganadora = obtenerCategoriaEnPuntero();
+          seleccionarCategoria(ganadora.id);
+        }
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    function elegirItemDeCategoria(catId) {
+      const lista = DATOS[catId] || [];
+      if (!lista.length) return null;
+
+      if (usadas[catId].size >= lista.length) {
+        usadas[catId].clear();
+      }
+
+      const disponibles = lista
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ idx }) => !usadas[catId].has(idx));
+
+      const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+      usadas[catId].add(elegido.idx);
+      return elegido.item;
+    }
+
+    function prepararPistaCancion(item) {
+      pistaManualCargada = false;
+      reproductorAudio.pause();
+      reproductorAudio.currentTime = 0;
+      if (item && item.archivo) {
+        reproductorAudio.src = encodeURI(item.archivo);
+        estadoPista.textContent = "Lista desde carpeta mp3 (o cargá una manual)";
+        nombreArchivoAudio.textContent = item.archivo.replace("./mp3/", "");
+      } else {
+        reproductorAudio.removeAttribute("src");
+        estadoPista.textContent = "Cargá un MP3 local para reproducir";
+        nombreArchivoAudio.textContent = "Sin archivo";
+      }
+    }
+
+    function esRetoLibre(catId) {
+      return catId === "galletitas" || catId === "encestando";
+    }
+
+    function seleccionarCategoria(catId) {
+      const cat = CATEGORIAS.find((c) => c.id === catId);
+      if (!cat) return;
+
+      categoriaActiva = cat;
+      respuestaVisible = false;
+      btnRevelar.textContent = "👁 Mostrar respuesta";
+
+      catBadge.textContent = `${cat.nombre}`;
+      catBadge.style.background = cat.color;
+      catBadge.style.color = cat.textoOscuro ? "#14161a" : "#ffffff";
+
+      const retoLibre = esRetoLibre(catId);
+
+      panelCancion.classList.toggle("oculto", catId !== "canciones");
+      panelTimer.classList.toggle("oculto", !retoLibre);
+      accionesTarjeta.classList.toggle("oculto", retoLibre);
+
+      if (retoLibre) {
+        itemActual = null;
+        contadorCat.textContent = "Consigna libre";
+        btnRevelar.disabled = true;
+        btnSiguiente.disabled = true;
+        reproductorAudio.pause();
+        reproductorAudio.currentTime = 0;
+        resetTimer();
+      } else {
+        itemActual = elegirItemDeCategoria(catId);
+        const total = DATOS[catId].length;
+        contadorCat.textContent = `Usados en ${cat.nombre}: ${usadas[catId].size}/${total}`;
+        btnRevelar.disabled = false;
+        btnSiguiente.disabled = false;
+        pausarTimer();
+
+        if (catId === "canciones") {
+          prepararPistaCancion(itemActual);
+        } else {
+          reproductorAudio.pause();
+          reproductorAudio.currentTime = 0;
+        }
+      }
+
+      renderizarTarjeta();
+    }
+
+    function renderizarTarjeta() {
+      if (!categoriaActiva) return;
+
+      let html = "";
+
+      if (categoriaActiva.id === "galletitas") {
+        html = `
+          <div class="enunciado">🍪 ¡Turno de Galletitas!</div>
+        `;
+      } else if (categoriaActiva.id === "encestando") {
+        html = `
+          <div class="enunciado">🏀 ¡Turno de Encestando!</div>
+        `;
+      } else if (categoriaActiva.id === "biblia" && itemActual) {
+        html = `
+          <div class="meta-info">Dificultad: <strong>${itemActual.nivel}</strong></div>
+          <div class="enunciado">${itemActual.pregunta}</div>
+        `;
+      } else if (categoriaActiva.id === "mujeres" && itemActual) {
+        html = `
+          <div class="enunciado">${itemActual.pregunta}</div>
+        `;
+      } else if (categoriaActiva.id === "canciones" && itemActual) {
+        html = `
+          <div class="enunciado">🎵 Adiviná el tema y quién lo canta</div>
+          <div class="ayuda-extra">Pista: ${itemActual.pista}</div>
+        `;
+      }
+
+      if (respuestaVisible && itemActual) {
+        let textoResp = "";
+        if (categoriaActiva.id === "canciones") {
+          textoResp = `"${itemActual.cancion}" — ${itemActual.artista}`;
+        } else {
+          textoResp = itemActual.respuesta;
+        }
+
+        html += `
+          <div class="respuesta-box">
+            <div class="respuesta-titulo">Respuesta / Solución</div>
+            <div class="respuesta-texto">${textoResp}</div>
+          </div>
+        `;
+      }
+
+      contenidoTurno.innerHTML = html;
+    }
+
+    let segundosRestantes = 30;
+    let intervaloTimer = null;
+
+    function actualizarDisplayTimer() {
+      const seg = Math.max(0, segundosRestantes);
+      timerDisplay.textContent = `00:${String(seg).padStart(2, "0")}`;
+      timerDisplay.classList.toggle("timer-alerta", seg <= 5 && seg > 0);
+    }
+
+    function pausarTimer() {
+      if (intervaloTimer) {
+        clearInterval(intervaloTimer);
+        intervaloTimer = null;
+      }
+      btnTimerToggle.textContent = "▶ Iniciar";
+    }
+
+    function resetTimer() {
+      pausarTimer();
+      segundosRestantes = 30;
+      actualizarDisplayTimer();
+    }
+
+    btnTimerToggle.addEventListener("click", () => {
+      if (intervaloTimer) {
+        pausarTimer();
+      } else {
+        if (segundosRestantes <= 0) segundosRestantes = 30;
+        btnTimerToggle.textContent = "⏸ Pausar";
+        intervaloTimer = setInterval(() => {
+          segundosRestantes -= 1;
+          actualizarDisplayTimer();
+          if (segundosRestantes <= 5 && segundosRestantes > 0) {
+            sonarTick(880, 0.05);
+          }
+          if (segundosRestantes <= 0) {
+            pausarTimer();
+            sonarTick(440, 0.25);
+          }
+        }, 1000);
+      }
+    });
+
+    btnTimerReset.addEventListener("click", resetTimer);
+
+    inputAudio.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      reproductorAudio.src = url;
+      pistaManualCargada = true;
+      nombreArchivoAudio.textContent = file.name;
+      estadoPista.textContent = "Pista cargada manualmente";
+    });
+
+    btnPlayPista.addEventListener("click", async () => {
+      if (!reproductorAudio.getAttribute("src")) {
+        alert("Seleccioná un archivo MP3 en el selector.");
+        return;
+      }
+      try {
+        await reproductorAudio.play();
+        estadoPista.textContent = "Reproduciendo...";
+      } catch (_) {
+        if (!pistaManualCargada) {
+          estadoPista.textContent = "No se encontró el MP3 en ./mp3/. Elegilo abajo.";
+          alert("No se encontró automáticamente el MP3 en ./mp3/. Podés seleccionarlo desde el botón de archivo.");
+        }
+      }
+    });
+
+    btnStopPista.addEventListener("click", () => {
+      reproductorAudio.pause();
+      reproductorAudio.currentTime = 0;
+      estadoPista.textContent = "Detenido";
+    });
+
+    btnRevelar.addEventListener("click", () => {
+      respuestaVisible = !respuestaVisible;
+      btnRevelar.textContent = respuestaVisible ? "🙈 Ocultar respuesta" : "👁 Mostrar respuesta";
+      renderizarTarjeta();
+    });
+
+    btnSiguiente.addEventListener("click", () => {
+      if (!categoriaActiva || esRetoLibre(categoriaActiva.id)) return;
+      respuestaVisible = false;
+      btnRevelar.textContent = "👁 Mostrar respuesta";
+      itemActual = elegirItemDeCategoria(categoriaActiva.id);
+      const total = DATOS[categoriaActiva.id].length;
+      contadorCat.textContent = `Usados en ${categoriaActiva.nombre}: ${usadas[categoriaActiva.id].size}/${total}`;
+      if (categoriaActiva.id === "canciones") {
+        prepararPistaCancion(itemActual);
+      }
+      renderizarTarjeta();
+    });
+
+    btnGirar.addEventListener("click", girarRuleta);
+
+    btnSonido.addEventListener("click", () => {
+      sonidoActivo = !sonidoActivo;
+      btnSonido.textContent = sonidoActivo ? "🔊 Sonido: ON" : "🔇 Sonido: OFF";
+    });
+
+    btnReiniciarUsadas.addEventListener("click", () => {
+      Object.keys(usadas).forEach((k) => usadas[k].clear());
+      if (categoriaActiva && !esRetoLibre(categoriaActiva.id)) {
+        const total = DATOS[categoriaActiva.id].length;
+        contadorCat.textContent = `Usados en ${categoriaActiva.nombre}: 0/${total}`;
+      }
+      alert("Se reiniciaron los elementos usados de todas las categorías.");
+    });
+
+    document.querySelectorAll(".btn-cat-mini").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (girando) return;
+        seleccionarCategoria(btn.dataset.cat);
+      });
+    });
+
+    dibujarRuleta();
+  </script>
+</body>
+</html>
