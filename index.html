@@ -223,16 +223,6 @@
       margin: 6px 0 12px;
     }
 
-    .ayuda-extra {
-      background: rgba(255, 255, 255, 0.04);
-      border-left: 3px solid rgba(255, 255, 255, 0.25);
-      padding: 10px 14px;
-      border-radius: 8px;
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-    }
-
     .respuesta-box {
       background: rgba(38, 153, 86, 0.14);
       border: 1px solid rgba(38, 153, 86, 0.4);
@@ -379,7 +369,7 @@
         <div class="audio-row">
           <div>
             <strong>🎵 Pista de audio</strong>
-            <div id="estadoPista" class="meta-info">Buscando pista en ./mp3/...</div>
+            <div id="estadoPista" class="meta-info">Pista oculta hasta adivinar</div>
           </div>
           <div style="display: flex; gap: 8px;">
             <button id="btnPlayPista" class="btn-secundario">▶ Reproducir</button>
@@ -388,7 +378,6 @@
         </div>
         <div class="audio-row">
           <input type="file" id="inputAudio" accept="audio/mpeg,audio/*" />
-          <span id="nombreArchivoAudio" class="meta-info">Ruta automática: ./mp3/</span>
         </div>
         <audio id="reproductorAudio"></audio>
       </div>
@@ -548,128 +537,107 @@
         {
           cancion: "Tantas historias",
           artista: "Christine D'Clario",
-          archivo: "./mp3/Tantas historias - Christine D'Clario - Musica Cristiana Con Letra.mp3",
-          pista: "Tema interpretado por Christine D'Clario."
+          archivo: "./mp3/Tantas historias - Christine D'Clario - Musica Cristiana Con Letra.mp3"
         },
         {
           cancion: "Hay Libertad",
           artista: "Gracia Soberana Música",
-          archivo: "./mp3/Hay Libertad - Gracia Soberana Música (Video Oficial).mp3",
-          pista: "Canción de Gracia Soberana Música."
+          archivo: "./mp3/Hay Libertad - Gracia Soberana Música (Video Oficial).mp3"
         },
         {
           cancion: "Dios de Imposibles",
           artista: "Un Corazón",
-          archivo: "./mp3/Un Corazón - Dios de Imposibles (Video Lyric).mp3",
-          pista: "Canción de Un Corazón."
+          archivo: "./mp3/Un Corazón - Dios de Imposibles (Video Lyric).mp3"
         },
         {
           cancion: "Me Sostendrá",
           artista: "Majo y Dan",
-          archivo: "./mp3/Majo y Dan - Me Sostendrá (Videoclip Oficial).mp3",
-          pista: "Canción interpretada por Majo y Dan."
+          archivo: "./mp3/Majo y Dan - Me Sostendrá (Videoclip Oficial).mp3"
         },
         {
           cancion: "Quien Dices Que Soy",
           artista: "Hillsong en Español",
-          archivo: "./mp3/Quien Dices Que Soy - Hillsong en Español.mp3",
-          pista: "Tema de Hillsong en Español."
+          archivo: "./mp3/Quien Dices Que Soy - Hillsong en Español.mp3"
         },
         {
           cancion: "Amor Sin Condición",
           artista: "TWICE MÚSICA",
-          archivo: "./mp3/TWICE MÚSICA - Amor Sin Condición (Letra) (Reckless Love en español).mp3",
-          pista: "Versión en español de TWICE MÚSICA."
+          archivo: "./mp3/TWICE MÚSICA - Amor Sin Condición (Letra) (Reckless Love en español).mp3"
         },
         {
           cancion: "Las Alas De La Mariposa",
           artista: "Gilberto Daza feat. Marcela Gándara",
-          archivo: "./mp3/Las Alas De La Mariposa Gilberto Daza Feat Marcela Gándara Música Cristiana 2020.mp3",
-          pista: "Colaboración entre Gilberto Daza y Marcela Gándara."
+          archivo: "./mp3/Las Alas De La Mariposa Gilberto Daza Feat Marcela Gándara Música Cristiana 2020.mp3"
         },
         {
           cancion: "Suave Voz",
           artista: "Alex Campos ft. Jesús Adrián Romero",
-          archivo: "./mp3/Suave Voz - Alex Campos ft. Jesús Adrián Romero.mp3",
-          pista: "Dúo de Alex Campos y Jesús Adrián Romero."
+          archivo: "./mp3/Suave Voz - Alex Campos ft. Jesús Adrián Romero.mp3"
         },
         {
           cancion: "La Bondad de Dios",
           artista: "BLANCA",
-          archivo: "./mp3/BLANCA - La Bondad de Dios Video de Letras Oficial.mp3",
-          pista: "Interpretada por BLANCA."
+          archivo: "./mp3/BLANCA - La Bondad de Dios Video de Letras Oficial.mp3"
         },
         {
           cancion: "Dios poderoso",
           artista: "Adoración La IBI",
-          archivo: "./mp3/Dios poderoso - Adoración La IBI [Video OFICIAL].mp3",
-          pista: "Interpretada por Adoración La IBI."
+          archivo: "./mp3/Dios poderoso - Adoración La IBI [Video OFICIAL].mp3"
         },
         {
           cancion: "Dios Imparable",
           artista: "Marcos Witt",
-          archivo: "./mp3/Dios Imparable - Marcos Witt EN VIVO (Video Oficial).mp3",
-          pista: "Versión en vivo de Marcos Witt."
+          archivo: "./mp3/Dios Imparable - Marcos Witt EN VIVO (Video Oficial).mp3"
         },
         {
           cancion: "Charlemos",
           artista: "Rescate rock",
-          archivo: "./mp3/Rescate rock - Charlemos (Video Oficial).mp3",
-          pista: "Tema de Rescate rock."
+          archivo: "./mp3/Rescate rock - Charlemos (Video Oficial).mp3"
         },
         {
           cancion: "Volviendo a casa",
           artista: "Corto Plazo",
-          archivo: "./mp3/Corto Plazo - Volviendo a casa.mp3",
-          pista: "Canción de Corto Plazo."
+          archivo: "./mp3/Corto Plazo - Volviendo a casa.mp3"
         },
         {
           cancion: "Sencilla",
           artista: "Santiago Benavides",
-          archivo: "./mp3/Santiago Benavides - Sencilla (Audio Oficial).mp3",
-          pista: "Canción de Santiago Benavides."
+          archivo: "./mp3/Santiago Benavides - Sencilla (Audio Oficial).mp3"
         },
         {
           cancion: "Inmerecido Amor",
           artista: "Artista por confirmar",
-          archivo: "./mp3/Inmerecido Amor.mp3",
-          pista: "Pista guardada como 'Inmerecido Amor'."
+          archivo: "./mp3/Inmerecido Amor.mp3"
         },
         {
           cancion: "Al Mundo Iré",
           artista: "Artista por confirmar",
-          archivo: "./mp3/Al Mundo Iré.mp3",
-          pista: "Pista guardada como 'Al Mundo Iré'."
+          archivo: "./mp3/Al Mundo Iré.mp3"
         },
         {
           cancion: "La Terraza",
           artista: "Artista por confirmar",
-          archivo: "./mp3/La Terraza.mp3",
-          pista: "Pista guardada como 'La Terraza'."
+          archivo: "./mp3/La Terraza.mp3"
         },
         {
           cancion: "Aquella Cruz",
           artista: "Hillsong Worship",
-          archivo: "./mp3/Aquella Cruz - Hillsong Worship.mp3",
-          pista: "Canción de Hillsong Worship."
+          archivo: "./mp3/Aquella Cruz - Hillsong Worship.mp3"
         },
         {
           cancion: "Bendice alma mía",
           artista: "Omar Rodríguez",
-          archivo: "./mp3/Bendice alma mía - Omar Rodríguez (Videoclip Oficial).mp3",
-          pista: "Canción de Omar Rodríguez."
+          archivo: "./mp3/Bendice alma mía - Omar Rodríguez (Videoclip Oficial).mp3"
         },
         {
           cancion: "Cara a Cara",
           artista: "Marcos Vidal",
-          archivo: "./mp3/Cara a Cara - Marcos Vidal (Letra).mp3",
-          pista: "Canción de Marcos Vidal."
+          archivo: "./mp3/Cara a Cara - Marcos Vidal (Letra).mp3"
         },
         {
           cancion: "De Ti Dependo",
           artista: "Artista por confirmar",
-          archivo: "./mp3/De Ti Dependo.mp3",
-          pista: "Pista guardada como 'De Ti Dependo'."
+          archivo: "./mp3/De Ti Dependo.mp3"
         }
       ]
     };
@@ -691,7 +659,6 @@
     const btnTimerToggle = document.getElementById("btnTimerToggle");
     const btnTimerReset = document.getElementById("btnTimerReset");
     const inputAudio = document.getElementById("inputAudio");
-    const nombreArchivoAudio = document.getElementById("nombreArchivoAudio");
     const reproductorAudio = document.getElementById("reproductorAudio");
     const estadoPista = document.getElementById("estadoPista");
     const btnPlayPista = document.getElementById("btnPlayPista");
@@ -856,16 +823,15 @@
 
     function prepararPistaCancion(item) {
       pistaManualCargada = false;
+      inputAudio.value = "";
       reproductorAudio.pause();
       reproductorAudio.currentTime = 0;
       if (item && item.archivo) {
         reproductorAudio.src = encodeURI(item.archivo);
-        estadoPista.textContent = "Lista desde carpeta mp3 (o cargá una manual)";
-        nombreArchivoAudio.textContent = item.archivo.replace("./mp3/", "");
+        estadoPista.textContent = "Lista para reproducir";
       } else {
         reproductorAudio.removeAttribute("src");
-        estadoPista.textContent = "Cargá un MP3 local para reproducir";
-        nombreArchivoAudio.textContent = "Sin archivo";
+        estadoPista.textContent = "Cargá un MP3 para reproducir";
       }
     }
 
@@ -943,7 +909,6 @@
       } else if (categoriaActiva.id === "canciones" && itemActual) {
         html = `
           <div class="enunciado">🎵 Adiviná el tema y quién lo canta</div>
-          <div class="ayuda-extra">Pista: ${itemActual.pista}</div>
         `;
       }
 
@@ -1017,8 +982,7 @@
       const url = URL.createObjectURL(file);
       reproductorAudio.src = url;
       pistaManualCargada = true;
-      nombreArchivoAudio.textContent = file.name;
-      estadoPista.textContent = "Pista cargada manualmente";
+      estadoPista.textContent = "Pista cargada";
     });
 
     btnPlayPista.addEventListener("click", async () => {
@@ -1031,8 +995,8 @@
         estadoPista.textContent = "Reproduciendo...";
       } catch (_) {
         if (!pistaManualCargada) {
-          estadoPista.textContent = "No se encontró el MP3 en ./mp3/. Elegilo abajo.";
-          alert("No se encontró automáticamente el MP3 en ./mp3/. Podés seleccionarlo desde el botón de archivo.");
+          estadoPista.textContent = "No se encontró el MP3. Elegilo abajo.";
+          alert("No se encontró automáticamente el MP3. Podés seleccionarlo desde el botón de archivo.");
         }
       }
     });
